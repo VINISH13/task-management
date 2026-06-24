@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chat Rooms</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+<div class="max-w-5xl mx-auto p-8">
+
+    <h1 class="text-3xl font-bold mb-6">
+        Chat Rooms
+    </h1>
+
+    <div class="bg-white rounded-xl shadow">
+
+        {% for room in rooms %}
+
+        <a href="{% url 'chat_room' room.id %}"
+           class="block p-5 border-b hover:bg-gray-50">
+
+            <h2 class="font-semibold text-lg">
+                {{ room.name }}
+            </h2>
+
+            <p class="text-gray-500 text-sm">
+                {{ room.get_room_type_display }}
+            </p>
+
+        </a>
+
+        {% empty %}
+
+        <div class="p-5">
+            No Chat Rooms Found
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

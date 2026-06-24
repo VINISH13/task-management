@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects - Task Management</title>
+    {% load static %}
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'assets/logo.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'assets/logo.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'assets/logo.png' %}">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af',
+                        secondary: '#3b82f6',
+                        accent: '#06b6d4',
+                        dark: '#0f172a',
+                        light: '#f8fafc',
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'premium': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .select2-container--default .select2-selection--multiple {
+            border: 1px solid #e5e7eb !important;
+            border-radius: 1rem !important;
+            padding: 0.75rem !important;
+            min-height: auto !important;
+            background-color: #ffffff !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .select2-container--default .select2-selection--multiple:focus-within {
+            border-color: #1e40af !important;
+            box-shadow: 0 0 0 2px rgba(30, 64, 175, 0.2) !important;
+            outline: none !important;
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+            padding: 0 !important;
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__choice {
+            background-color: #f9fafb !important;
+            border: 1px solid #d1d5db !important;
+            border-radius: 0.5rem !important;
+            color: #374151 !important;
+            padding: 0.25rem 0.5rem !important;
+            margin: 0.125rem !important;
+            font-size: 0.875rem !important;
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+            color: #9ca3af !important;
+            margin-right: 0.25rem !important;
+            font-weight: bold !important;
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+            color: #ef4444 !important;
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__clear {
+            background-color: transparent !important;
+            margin-right: 0.5rem !important;
+        }
+
+        .select2-container--default .select2-search--inline .select2-search__field {
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            outline: none !important;
+            background: transparent !important;
+            font-size: 0.875rem !important;
+            font-family: inherit !important;
+        }
+
+        .select2-dropdown {
+            border: 1px solid #e5e7eb !important;
+            border-radius: 1rem !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+        }
+
+        .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background-color: #dbeafe !important;
+            color: #1e40af !important;
+        }
+
+        .select2-container--default .select2-results__option {
+            padding: 0.75rem !important;
+            font-size: 0.875rem !important;
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__display {
+            padding-left: 16px !important;
+        }
+
+        .border-sidebar {
+            border-color: rgba(171, 200, 203, 0.2);
+        }
+
+        /* New styles for multi-line categories and neat description list */
+        .categories-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            align-items: flex-start;
+        }
+
+        .categories-list .category-badge {
+            background-color: rgba(30, 64, 175, 0.1);
+            color: #1e40af;
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .description-list {
+            list-style-type: disc;
+            list-style-position: inside;
+            padding-left: 0.5rem;
+            margin: 0;
+        }
+
+        .description-list li {
+            margin-bottom: 0.25rem;
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+        }
+
+        .description-container {
+            min-height: 1.25rem;
+        }
+
+        .description-paragraph {
+            line-height: 1.4;
+            overflow: hidden;
+            display: -webkit-box;
+           -webkit-line-clamp: 3;
+           -webkit-box-orient: vertical;
+        }
+    </style>
+    <!-- jQuery & Select2 -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+</head>
+
+<body class="min-h-screen">
+    <nav class="glass-effect fixed top-0 left-0 right-0 z-50 border-b border-sidebar">
+        <div class="flex items-center justify-between px-6 py-4">
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-3">
+                    <img src="{% static 'assets/logo.png' %}" alt="logo" class="h-10">
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <!-- Notifications -->
+                {% with notifications=notifications notification_count=notification_count %}
+                {% include 'notification.html' %}
+                {% endwith %}
+                <!-- Profile Menu with TL Badge -->
+                <div class="relative">
+                    <button id="profileBtn"
+                        class="flex items-center space-x-3 focus:outline-none hover:bg-white/20 rounded-xl px-4 py-2 transition-all duration-200">
+                        <div
+                            class="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center shadow-lg">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                        </div>
+                        <div class="hidden sm:block text-left">
+                            <p class="text-sm font-semibold text-dark">{{ request.user.username }}</p>
+                            <p class="text-xs text-gray-600">
+                                {{ designation|default:'N/A' }}
+                                {% if request.user.team_member.is_team_leader %}
+                                <span
+                                    class="ml-2 inline-block px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 rounded-full">TL</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </button>
+                    <div id="profileMenu"
+                        class="hidden absolute right-0 mt-3 w-65 bg-white rounded-2xl shadow-premium py-2 z-50 border border-gray-100">
+                        <div class="px-4 py-3 border-b border-gray-100">
+                            <p class="text-sm font-semibold text-dark">{{ request.user.username }}</p>
+                            <p class="text-xs text-gray-500">{{ request.user.email }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- Sidebar -->
+    <aside id="sidebar"
+    class="fixed left-0 top-20 bottom-0 w-72 glass-effect transform translate-x-0 transition-all duration-300 ease-in-out z-40 border-r border-sidebar overflow-y-auto">
+
+    <div class="p-6 h-full flex flex-col">
+        <nav class="space-y-3 mt-9 flex-1">
+                <a href="{% url 'dashboard:index' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div
+                        class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+                            </path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Dashboard</span>
+                    </div>
+                </a>
+                <a href="{% url 'project:project_list' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl bg-gradient-to-br from-primary to-accent text-white shadow-lg transition-all duration-200 group">
+                    <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                            </path>
+                        </svg>
+                    </div>
+                    <div><span class="font-semibold">Projects</span></div>
+                </a>
+                <a href="{% url 'tasks:task_list' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div
+                        class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+                            </path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Tasks</span>
+                    </div>
+                </a>
+                <a href="{% url 'team:team' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div
+                        class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                            </path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Team</span>
+                    </div>
+                </a>
+                {% if not is_management and not is_team_leader %}
+                <a href="/chat/" class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8-1.245 0-2.42-.19-3.5-.54L3 20l1.54-4.5C3.8 14.12 3 13.09 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Chat</span>
+                    </div>
+                </a>
+                {% endif %}
+                 {% if request.user.team_member.department.name == 'Management' or request.user.team_member.is_team_leader %}
+                <a href="{% url 'reports:employee_report' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div
+                        class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Reports</span>
+                    </div>
+                </a>
+                <!-- Chat for regular users (placed between Team and Change Password) -->
+                <a href="/chat/" class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8-1.245 0-2.42-.19-3.5-.54L3 20l1.54-4.5C3.8 14.12 3 13.09 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Chat</span>
+                    </div>
+                </a>
+                <a href="{% url 'reports:activity_report' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all text-dark">
+                    <div class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Activity Report</span>
+                    </div>
+                </a>
+
+                <a href="{% url 'reports:documentation' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all text-dark">
+                    <div class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Documentation</span>
+                    </div>
+                </a>
+                {% endif %}
+                <a href="{% url 'authentication:profile_settings' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div
+                        class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 11c1.657 0 3 1.343 3 3v3a3 3 0 01-6 0v-3c0-1.657 1.343-3 3-3zm6-3V7a6 6 0 10-12 0v1M5 11h14a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Change Password</span>
+                    </div>
+                </a>
+                <a href="{% url 'authentication:logout' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div
+                        class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2h4a2 2 0 012 2v1" />
+                        </svg>
+                    </div>
+                    <div><span class="font-semibold">Sign Out</span></div>
+                </a>
+            </nav>
+        </div>
+    </aside>
+    <main class="pt-24 min-h-screen">
+        <div class="mx-auto px-6 py-8 ml-72">
+            {% if messages %}
+            <div class="mb-6">
+                {% for message in messages %}
+                <div id="django-message"
+                    class="bg-{% if message.tags == 'error' %}danger{% else %}success{% endif %}/10 text-{% if message.tags == 'error' %}danger{% else %}success{% endif %} px-4 py-3 rounded-2xl">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <div class="mb-8">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                    <div>
+                        <h1 class="text-4xl font-bold text-dark mb-2">Projects Overview</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2 bg-white rounded-2xl px-4 py-2 shadow-card">
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            <input type="text" id="searchProjects" placeholder="Search projects title..."
+                                class="bg-transparent border-none outline-none text-sm w-48">
+                        </div>
+                        <!-- NEW: Only Management + TLs see "New Project" -->
+                        {% if can_manage_projects %}
+                        <button id="categoriesFormBtn"
+                            class="bg-gradient-to-br from-primary to-accent text-white px-6 py-3 rounded-2xl hover:shadow-premium transition-all duration-200 flex items-center space-x-2 font-medium">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                            </svg>
+                            <span>New Categories</span>
+                        </button>
+                        <button id="toggleFormBtn"
+                            class="bg-gradient-to-br from-primary to-accent text-white px-6 py-3 rounded-2xl hover:shadow-premium transition-all duration-200 flex items-center space-x-2 font-medium">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                            </svg>
+                            <span>New Project</span>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <!-- Categories Form (Visible only to Management + TLs) -->
+            {% if can_manage_projects %}
+            <div id="categoryForm" class="hidden mb-8">
+                <div class="bg-white rounded-3xl shadow-premium p-8 border border-gray-100">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 id="categoryFormTitle" class="text-2xl font-bold text-dark">Create New Category</h2>
+                        <button id="closeCategoryFormBtn" class="text-gray-400 hover:text-gray-600 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <form id="addCategoryForm" action="{% url 'project:create_category' %}" method="POST"
+                        class="space-y-6">
+                        {% csrf_token %}
+                        <!-- Category Name -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-dark">Category Name</label>
+                            <input type="text" id="categoryName" name="categoryName" placeholder="Enter category name"
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all duration-200"
+                                required>
+                        </div>
+                        <div class="flex justify-end space-x-4">
+                            <button type="button" id="cancelCategory"
+                                class="px-6 py-3 rounded-2xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition-all duration-200 font-medium">Cancel</button>
+                            <button type="submit" id="submitCategoryBtn"
+                                class="bg-gradient-to-br from-primary to-accent text-white px-8 py-3 rounded-2xl hover:shadow-premium transition-all duration-200 font-medium">Create
+                                Category</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+            <!-- Project Form (Visible only to Management + TLs) -->
+            {% if can_manage_projects %}
+            <div id="projectForm" class="hidden mb-8">
+                <div class="bg-white rounded-3xl shadow-premium p-8 border border-gray-100">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 id="formTitle" class="text-2xl font-bold text-dark">Create New Project</h2>
+                        <button id="closeFormBtn" class="text-gray-400 hover:text-gray-600 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <form id="addProjectForm" action="{% url 'project:create_project' %}" method="POST"
+                        enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {% csrf_token %}
+                        <input type="hidden" id="projectId" name="projectId" value="">
+                        <!-- Project Title -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-dark">Project Title</label>
+                            <input type="text" id="projectTitle" name="projectTitle" placeholder="Enter project name"
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all duration-200"
+                                required>
+                        </div>
+                        <!-- Categories -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-dark">Categories</label>
+                            <select id="categories" name="categories" multiple
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all duration-200 bg-white"
+                                data-placeholder="Select Categories">
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <!-- Project Manager -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-dark">Project Manager</label>
+                            <select id="projectManager" name="projectManager"
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all duration-200 bg-white">
+                                <option value="">Select Manager</option>
+                                {% for manager in managers %}
+                                <option value="{{ manager.full_name }}">{{ manager.full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <!-- Team Leader -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-dark">Team Leader</label>
+                            <select id="teamLeader" name="teamLeader" multiple
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all duration-200 bg-white"
+                                data-placeholder="Select Team Leader(s)">
+                                {% for tl in team_leaders %}
+                                <option value="{{ tl.id }}" data-category="{{ tl.department }}">
+                                    {{ tl.full_name }} ({{ tl.designation }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <!-- Team Members -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-dark">Team Members</label>
+                            <select id="teamMembers" name="teamMembers" multiple
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all duration-200 bg-white"
+                                data-placeholder="Select Team Members">
+                                {% for member in employees %}
+                                <option value="{{ member.id }}">{{ member.full_name }} ({{ member.designation }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <!-- Status -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-dark">Project Status</label>
+                            <select id="projectStatus" name="status"
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all duration-200 bg-white"
+                                required>
+                                <option value="">Select Status</option>
+                                <option value="Planning">Planning</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Review">Review</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                        <!-- Description -->
+                        <div class="lg:col-span-2 space-y-2">
+                            <label class="block text-sm font-semibold text-dark">Project Description</label>
+                            <textarea id="projectDescription" name="projectDescription" rows="3"
+                                placeholder="Brief description of the project"
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all duration-200 resize-none"></textarea>
+                        </div>
+                        <div class="lg:col-span-2 flex justify-end space-x-4 pt-4">
+                            <button type="button" id="cancelProject"
+                                class="px-6 py-3 rounded-2xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition-all duration-200 font-medium">Cancel</button>
+                            <button type="submit" id="submitBtn"
+                                class="bg-gradient-to-br from-primary to-accent text-white px-8 py-3 rounded-2xl hover:shadow-premium transition-all duration-200 font-medium">Create
+                                Project</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+            <!-- Projects Table -->
+            <div class="overflow-x-auto">
+                <table class="min-w-full bg-white rounded-3xl shadow-card border border-gray-100">
+                    <thead class="bg-gradient-to-r from-primary/5 to-secondary/5 border-b-2 border-primary/20">
+                        <tr>
+                            <th class="px-8 py-5 text-left text-sm font-bold text-dark uppercase tracking-wider">Project
+                            </th>
+                            <th class="px-8 py-5 text-left text-sm font-bold text-dark uppercase tracking-wider">
+                                Category</th>
+                            <th class="px-8 py-5 text-left text-sm font-bold text-dark uppercase tracking-wider">
+                                Description</th>
+                            <th class="px-8 py-5 text-left text-sm font-bold text-dark uppercase tracking-wider">Manager
+                            </th>
+                            <th class="px-8 py-5 text-left text-sm font-bold text-dark uppercase tracking-wider">TL</th>
+                            <th class="px-8 py-5 text-left text-sm font-bold text-dark uppercase tracking-wider">Team
+                            </th>
+                            <th class="px-8 py-5 text-left text-sm font-bold text-dark uppercase tracking-wider">Status
+                            </th>
+                            <th class="px-8 py-5 text-left text-sm font-bold text-dark uppercase tracking-wider">Documentation
+                            </th>
+                            <!-- Actions column only for Management + TLs -->
+                            {% if can_manage_projects %}
+                            <th class="px-8 py-5 text-left text-sm font-bold text-dark uppercase tracking-wider">Actions
+                            </th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody id="projectsGrid">
+                        {% for project in projects %}
+                        <tr class="hover:bg-gray-50 border-b border-gray-100 last:border-b-0"
+                            data-project-id="{{ project.id }}" data-title="{{ project.title }}"
+                            data-description="{{ project.description|default:'' }}"
+                            data-team-member-ids="{% for member in project.team_members.all %}{% if not forloop.first %},{% endif %}{{ member.id }}{% endfor %}"
+                            data-team-member-names="{% for member in project.team_members.all %}{% if not forloop.first %},{% endif %}{{ member.full_name|escapejs }}{% endfor %}"
+                            data-team-leader-ids="{% for tl in project.team_leaders.all %}{% if not forloop.first %},{% endif %}{{ tl.id }}{% endfor %}"
+                            data-status="{{ project.status }}"
+                            data-categories="{% for cat in project.categories.all %}{% if not forloop.first %},{% endif %}{{ cat.id }}{% endfor %}"
+                            data-manager-name="{{ project.manager_name|default:'' }}">
+                            <td class="px-8 py-5 whitespace-nowrap">
+                                <div class="text-sm font-medium text-dark">{{ project.title }}</div>
+                            </td>
+                            <td class="px-8 py-5 whitespace-nowrap text-sm font-medium text-dark">
+                                <div id="categories-{{ project.id }}" class="categories-list">
+                                    {% for cat in project.categories.all %}
+                                    <span class="category-badge">{{ cat.name }}</span>
+                                    {% empty %}
+                                    <span class="text-gray-500">No categories</span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td class="px-8 py-5 text-sm text-gray-600 max-w-md">
+                                <div id="description-{{ project.id }}" class="description-container">
+                                    {% if project.description %}
+                                    <p class="description-paragraph">{{ project.description }}</p>
+                                    {% else %}
+                                    <span class="text-gray-500">No description provided</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="px-8 py-5 whitespace-nowrap">
+                                <span class="text-sm font-medium text-dark">{{ project.manager_name|default:'No Manager Assigned' }}</span>
+                            </td>
+                            <td class="px-8 py-5 whitespace-nowrap text-sm text-gray-500">
+                                <div class="flex -space-x-2">
+                                    {% for leader in project.team_leaders.all|slice:":3" %}
+                                    <div
+                                        class="w-7 h-7 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold border-2 border-white">
+                                        {{ leader.full_name|slice:":2"|upper }}
+                                    </div>
+                                    {% empty %}
+                                    <span class="text-xs text-gray-500">No TL</span>
+                                    {% endfor %}
+                                    {% if project.team_leaders.count > 3 %}
+                                    <div
+                                        class="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center text-gray-600 text-xs font-bold border-2 border-white">
+                                        +{{ project.team_leaders.count|add:"-3" }}</div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="px-8 py-5 whitespace-nowrap text-sm text-gray-500">
+                                <div class="flex -space-x-2">
+                                    {% for member in project.team_members.all|slice:":3" %}
+                                    <div
+                                        class="w-7 h-7 bg-gradient-to-br from-{% cycle 'green-400' 'yellow-400' 'pink-400' %} to-{% cycle 'green-600' 'orange-500' 'red-500' %} rounded-full flex items-center justify-center text-white text-xs font-bold border-2 border-white">
+                                        {{ member.full_name|slice:":2"|upper }}
+                                    </div>
+                                    {% empty %}
+                                    <span class="text-xs text-gray-500">No team members</span>
+                                    {% endfor %}
+                                    {% if project.team_members.count > 3 %}
+                                    <div class="plus-team w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center text-gray-600 text-xs font-bold border-2 border-white cursor-pointer hover:bg-gray-300 transition-colors relative"
+                                        title="Click to see more team members">+{{ project.team_members.count|add:"-3" }}</div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="px-8 py-5 whitespace-nowrap">
+                                <span
+                                    class="px-3 py-1 {% if project.status == 'Planning' %}bg-warning/10 text-warning{% elif project.status == 'In Progress' or project.status == 'Completed' %}bg-success/10 text-success{% elif project.status == 'Review' %}bg-accent/10 text-accent{% else %}bg-gray-100 text-gray-800{% endif %} text-xs font-semibold rounded-full">{{ project.status }}</span>
+                            </td>
+                           <td class="px-8 py-5 whitespace-nowrap">
+    <a href="{% url 'reports:view_documents' project.id %}">
+        <button
+            class="bg-gradient-to-r from-primary to-accent text-white px-4 py-2 rounded-xl text-sm">
+            View Documents
+        </button>
+    </a>
+</td>
+                            <!-- Edit/Delete only for Management + TLs -->
+                            {% if can_manage_projects %}
+                            <td class="px-8 py-5 whitespace-nowrap text-sm font-medium">
+                                <button class="editProjectBtn text-primary hover:text-primary/80 p-1 rounded-md mr-2"
+                                    title="Edit project" data-project-id="{{ project.id }}">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                    </svg>
+                                </button>
+                                <button class="deleteProjectBtn text-danger hover:text-danger/80 p-1 rounded-md"
+                                    title="Delete project" data-project-id="{{ project.id }}">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="{% if can_manage_projects %}8{% else %}7{% endif %}"
+                                class="px-8 py-5 text-center text-sm text-gray-500">No projects available.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    <!-- Delete Modal (Only for Management + TLs) -->
+    {% if can_manage_projects %}
+    <div id="deleteModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-dark">Delete Project</h3>
+                <button id="closeDeleteModal" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+            <p class="text-gray-600 mb-6">Are you sure you want to delete this item? This action cannot be undone.</p>
+            <div class="flex justify-end space-x-3">
+                <button id="cancelDelete"
+                    class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">Cancel</button>
+                <button id="confirmDelete"
+                    class="bg-danger text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">Delete</button>
+            </div>
+            <input type="hidden" id="deleteItemId" value="">
+            <input type="hidden" id="deleteItemType" value="project">
+        </div>
+    </div>
+    {% endif %}
+    <script>
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        $(document).ready(function () {
+            $('#teamMembers').select2({ placeholder: "Select team members", allowClear: true, width: '100%', closeOnSelect: false });
+            $('#teamLeader').select2({ placeholder: "Select Team Leader(s)", allowClear: true, width: '100%', closeOnSelect: false });
+            $('#categories').select2({ placeholder: "Select Categories", allowClear: true, width: '100%', closeOnSelect: false });
+            const $category = $('#categories');
+            const $teamLeader = $('#teamLeader');
+            function filterTeamLeaders() {
+                const selectedCats = $category.val() || [];
+                $teamLeader.find('option').each(function () {
+                    const $opt = $(this);
+                    const optCat = $opt.data('category');
+                    const show = selectedCats.length === 0 || selectedCats.some(catId => {
+                        return optCat === $('#categories option[value="' + catId + '"]').text();
+                    });
+                    $opt.toggle(show);
+                });
+                $teamLeader.trigger('change');
+            }
+            $category.on('change', filterTeamLeaders);
+            filterTeamLeaders();
+        });
+        // Categories Form Logic
+        const categoriesBtn = document.getElementById('categoriesFormBtn');
+        const closeCategoryFormBtn = document.getElementById('closeCategoryFormBtn');
+        const cancelCategoryBtn = document.getElementById('cancelCategory');
+        const categoryForm = document.getElementById('categoryForm');
+        const categoryFormTitle = document.getElementById('categoryFormTitle');
+        const addCategoryForm = document.getElementById('addCategoryForm');
+        const submitCategoryBtn = document.getElementById('submitCategoryBtn');
+        function showCategoryForm() {
+            categoryFormTitle.textContent = 'Create New Category';
+            submitCategoryBtn.textContent = 'Create Category';
+            addCategoryForm.action = "{% url 'project:create_category' %}";
+            addCategoryForm.reset();
+            categoryForm.classList.remove('hidden');
+            categoryForm.scrollIntoView({ behavior: 'smooth' });
+        }
+        function hideCategoryForm() {
+            categoryForm.classList.add('hidden');
+            addCategoryForm.reset();
+        }
+        if (categoriesBtn) categoriesBtn.addEventListener('click', showCategoryForm);
+        if (closeCategoryFormBtn) closeCategoryFormBtn.addEventListener('click', hideCategoryForm);
+        if (cancelCategoryBtn) cancelCategoryBtn.addEventListener('click', hideCategoryForm);
+        // Project Form Logic
+        const toggleBtn = document.getElementById('toggleFormBtn');
+        const closeFormBtn = document.getElementById('closeFormBtn');
+        const cancelProjectBtn = document.getElementById('cancelProject');
+        const form = document.getElementById('projectForm');
+        const formTitle = document.getElementById('formTitle');
+        const submitBtn = document.getElementById('submitBtn');
+        const addProjectForm = document.getElementById('addProjectForm');
+        const projectIdInput = document.getElementById('projectId');
+        let currentMode = 'add';
+        function showAddForm() {
+            currentMode = 'add';
+            formTitle.textContent = 'Create New Project';
+            submitBtn.textContent = 'Create Project';
+            addProjectForm.action = "{% url 'project:create_project' %}";
+            projectIdInput.value = '';
+            addProjectForm.reset();
+            $('#teamMembers').val(null).trigger('change');
+            $('#teamLeader').val(null).trigger('change');
+            $('#categories').val(null).trigger('change');
+            form.classList.remove('hidden');
+            form.scrollIntoView({ behavior: 'smooth' });
+        }
+        function showEditForm(projectId) {
+            currentMode = 'edit';
+            formTitle.textContent = 'Edit Project';
+            submitBtn.textContent = 'Update Project';
+            const row = document.querySelector(`tr[data-project-id="${projectId}"]`);
+            if (row) {
+                projectIdInput.value = projectId;
+                document.getElementById('projectTitle').value = row.dataset.title;
+                document.getElementById('projectDescription').value = row.dataset.description;
+                document.getElementById('projectStatus').value = row.dataset.status;
+                document.getElementById('projectManager').value = row.dataset.managerName || '';
+                const teamIds = row.dataset.teamMemberIds ? row.dataset.teamMemberIds.split(',').filter(id => id.trim()) : [];
+                $('#teamMembers').val(teamIds).trigger('change');
+                const leaderIds = row.dataset.teamLeaderIds ? row.dataset.teamLeaderIds.split(',').filter(id => id.trim()) : [];
+                $('#teamLeader').val(leaderIds).trigger('change');
+                const catIds = row.dataset.categories ? row.dataset.categories.split(',').filter(id => id.trim()) : [];
+                $('#categories').val(catIds).trigger('change');
+            }
+            addProjectForm.action = "{% url 'project:update_project' 0 %}".replace('0', projectId);
+            form.classList.remove('hidden');
+            form.scrollIntoView({ behavior: 'smooth' });
+        }
+        function hideForm() {
+            form.classList.add('hidden');
+            if (currentMode === 'add') {
+                addProjectForm.reset();
+                $('#teamMembers').val(null).trigger('change');
+                $('#teamLeader').val(null).trigger('change');
+                $('#categories').val(null).trigger('change');
+            }
+            projectIdInput.value = '';
+        }
+        if (toggleBtn) toggleBtn.addEventListener('click', showAddForm);
+        if (closeFormBtn) closeFormBtn.addEventListener('click', hideForm);
+        if (cancelProjectBtn) cancelProjectBtn.addEventListener('click', hideForm);
+        // Edit/Delete
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.editProjectBtn')) {
+                const projectId = e.target.closest('.editProjectBtn').dataset.projectId;
+                showEditForm(projectId);
+            }
+            if (e.target.closest('.deleteProjectBtn')) {
+                const projectId = e.target.closest('.deleteProjectBtn').dataset.projectId;
+                document.getElementById('deleteItemId').value = projectId;
+                document.getElementById('deleteModal').classList.remove('hidden');
+            }
+            // Plus badge click for additional team members
+            if (e.target.closest('.plus-team')) {
+                const plusDiv = e.target.closest('.plus-team');
+                const row = plusDiv.closest('tr');
+                const namesStr = row.dataset.teamMemberNames;
+                if (!namesStr) return;
+                const allNames = namesStr.split(',').map(n => n.trim()).slice(3);
+                if (allNames.length === 0) return;
+                let dropdown = plusDiv.querySelector('.team-dropdown');
+                if (dropdown) {
+                    dropdown.remove();
+                    return;
+                }
+                dropdown = document.createElement('div');
+                dropdown.className = 'team-dropdown absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 bg-white rounded-2xl shadow-premium p-3 border border-gray-100 min-w-48 z-50 whitespace-nowrap';
+                let html = '';
+                const colors = ['bg-green-500', 'bg-yellow-500', 'bg-pink-500', 'bg-blue-500', 'bg-purple-500', 'bg-indigo-500'];
+                allNames.forEach((name, index) => {
+                    const initials = name.slice(0, 2).toUpperCase();
+                    const colorClass = colors[index % colors.length];
+                    html += `<div class="flex items-center space-x-2 text-sm text-gray-700">
+                        <div class="w-5 h-5 ${colorClass} rounded-full flex items-center justify-center text-white text-xs font-bold">${initials}</div>
+                        <span class="truncate max-w-32">${name}</span>
+                    </div>`;
+                });
+                html += '</div>';
+                dropdown.innerHTML = html;
+                plusDiv.appendChild(dropdown);
+                const hide = (ev) => {
+                    if (!plusDiv.contains(ev.target)) {
+                        dropdown.remove();
+                        document.removeEventListener('click', hide);
+                    }
+                };
+                document.addEventListener('click', hide);
+            }
+        });
+        // Delete Modal
+        const deleteModal = document.getElementById('deleteModal');
+        const closeDeleteModal = document.getElementById('closeDeleteModal');
+        const cancelDelete = document.getElementById('cancelDelete');
+        const confirmDelete = document.getElementById('confirmDelete');
+        if (closeDeleteModal) closeDeleteModal.addEventListener('click', () => deleteModal.classList.add('hidden'));
+        if (cancelDelete) cancelDelete.addEventListener('click', () => deleteModal.classList.add('hidden'));
+        if (confirmDelete) {
+            confirmDelete.addEventListener('click', () => {
+                const itemId = document.getElementById('deleteItemId').value;
+                const url = "{% url 'project:delete_project' 0 %}".replace('0', itemId);
+                fetch(url, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': getCookie('csrftoken') }
+                }).then(() => location.reload());
+                deleteModal.classList.add('hidden');
+            });
+        }
+        // Profile & Notifications
+        const profileBtn = document.getElementById('profileBtn');
+        const profileMenu = document.getElementById('profileMenu');
+        if (profileBtn && profileMenu) {
+            profileBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                profileMenu.classList.toggle('hidden');
+            });
+        }
+        const notificationsBtn = document.getElementById('notificationsBtn');
+        const notificationsMenu = document.getElementById('notificationsMenu');
+        if (notificationsBtn && notificationsMenu) {
+            notificationsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                notificationsMenu.classList.toggle('hidden');
+            });
+        }
+        document.addEventListener('click', (e) => {
+            if (profileBtn && profileMenu && !profileBtn.contains(e.target) && !profileMenu.contains(e.target)) {
+                profileMenu.classList.add('hidden');
+            }
+            if (notificationsBtn && notificationsMenu && !notificationsBtn.contains(e.target) && !notificationsMenu.contains(e.target)) {
+                notificationsMenu.classList.add('hidden');
+            }
+        });
+        // Search
+        const searchInput = document.getElementById('searchProjects');
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                const term = this.value.toLowerCase();
+                document.querySelectorAll('#projectsGrid tr').forEach(row => {
+                    if (row.dataset.projectId) {
+                        const title = row.querySelector('td:first-child div.text-sm')?.textContent.toLowerCase() || '';
+                        row.style.display = title.includes(term) ? '' : 'none';
+                    }
+                });
+            });
+        }
+        // Fade messages
+        setTimeout(() => {
+            const msg = document.getElementById('django-message');
+            if (msg) {
+                msg.style.opacity = '0';
+                setTimeout(() => msg.remove(), 500);
+            }
+        }, 2000);
+    </script>
+</body>
+
+</html>

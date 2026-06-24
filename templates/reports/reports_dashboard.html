@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports Dashboard - Task Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" type="image/png" href="{% static 'assets/logo.png' %}">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af', secondary: '#3b82f6', accent: '#06b6d4',
+                        dark: '#0f172a', light: '#f8fafc', success: '#10b981',
+                        warning: '#f59e0b', danger: '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); }
+        .glass-effect { background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.18); }
+        .report-card { transition: all 0.3s ease; }
+        .report-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Top Nav -->
+    <nav class="glass-effect fixed top-0 left-0 right-0 z-50 border-b">
+        <div class="flex items-center justify-between px-6 py-4">
+            <div class="flex items-center space-x-4">
+                <img src="{% static 'assets/logo.png' %}" alt="logo" class="h-10">
+            </div>
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold">{{ request.user.username }}</p>
+                    <p class="text-xs text-gray-600">{{ request.user.team_member.designation|default:'Manager' }}</p>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <aside class="fixed left-0 top-20 bottom-0 w-72 glass-effect z-40 border-r overflow-y-auto">
+        <div class="p-6 h-full flex flex-col">
+            <nav class="space-y-3 mt-9 flex-1 overflow-y-auto">
+                <a href="{% url 'dashboard:index' %}" class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all text-dark">
+                    <div class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                    </div>
+                    <span class="font-semibold">Dashboard</span>
+                </a>
+                <a href="{% url 'project:project_list' %}" class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all text-dark">
+                    <div class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                        </svg>
+                    </div>
+                    <span class="font-semibold">Projects</span>
+                </a>
+                <a href="{% url 'tasks:task_list' %}" class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all text-dark">
+                    <div class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                    </div>
+                    <span class="font-semibold">Tasks</span>
+                </a>
+                <a href="{% url 'team:team' %}" class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all text-dark">
+                    <div class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                    </div>
+                    <span class="font-semibold">Team</span>
+                </a>
+                <a href="{% url 'reports:dashboard' %}" class="flex items-center space-x-4 px-4 py-4 rounded-2xl bg-gradient-to-br from-primary to-accent text-white shadow-lg">
+                    <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <span class="font-semibold">Reports</span>
+                </a>
+                {% if request.user.team_member.department.name == 'Management' or request.user.team_member.is_team_leader %}
+                <a href="{% url 'authentication:profile_settings' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div
+                          class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 11c1.657 0 3 1.343 3 3v3a3 3 0 01-6 0v-3c0-1.657 1.343-3 3-3zm6-3V7a6 6 0 10-12 0v1M5 11h14a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2z" />
+                        </svg>
+   
+                    </div>
+                    <div>
+                        <span class="font-semibold">Change Password</span>
+                    </div>
+                </a>
+                <a href="{% url 'authentication:logout' %}" class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all text-dark">
+                    <div class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2h4a2 2 0 012 2v1"></path>
+                        </svg>
+                    </div>
+                    <span class="font-semibold">Sign Out</span>
+                </a>
+                {% endif %}
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="pt-24 min-h-screen">
+        <div class="mx-auto px-6 py-8 ml-72">
+            <div class="mb-8">
+                <h1 class="text-4xl font-bold text-dark mb-2">Reports Dashboard</h1>
+                <p class="text-gray-600">Overview of all projects, tasks, and team performance</p>
+            </div>
+
+            <!-- Quick Access Reports -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <a href="{% url 'reports:employee_performance' %}" class="block">
+                    <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-6 shadow-card report-card text-white">
+                        <div class="flex items-center justify-between mb-4">
+                            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Employee Performance</h3>
+                        <p class="text-sm text-white/80">View individual employee metrics</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'reports:project_report' %}" class="block">
+                    <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl p-6 shadow-card report-card text-white">
+                        <div class="flex items-center justify-between mb-4">
+                            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Project Report</h3>
+                        <p class="text-sm text-white/80">Detailed project analysis</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'reports:employee_report' %}" class="block">
+                    <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-6 shadow-card report-card text-white">
+                        <div class="flex items-center justify-between mb-4">
+                            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Employee Report</h3>
+                        <p class="text-sm text-white/80">All employees workload summary</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Overview Statistics -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-2xl p-6 shadow-card">
+                    <h3 class="text-lg font-semibold text-dark mb-4">Total Overview</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Projects</span>
+                            <span class="text-2xl font-bold text-primary">{{ total_projects }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Tasks</span>
+                            <span class="text-2xl font-bold text-accent">{{ total_tasks }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">Employees</span>
+                            <span class="text-2xl font-bold text-success">{{ total_employees }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-card">
+                    <h3 class="text-lg font-semibold text-dark mb-4">Project Status</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Planning</span>
+                            <span class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium">{{ projects_planning }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">In Progress</span>
+                            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">{{ projects_in_progress }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Review</span>
+                            <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium">{{ projects_review }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Completed</span>
+                            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">{{ projects_completed }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-card">
+                    <h3 class="text-lg font-semibold text-dark mb-4">Task Status</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Todo</span>
+                            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">{{ tasks_todo }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">In Progress</span>
+                            <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium">{{ tasks_in_progress }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Completed</span>
+                            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">{{ tasks_completed }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employee Workload & Categories -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-6 shadow-card">
+                    <h3 class="text-lg font-semibold text-dark mb-4">Top 10 Employees by Workload</h3>
+                    <div class="space-y-3">
+                        {% for emp in employee_workload %}
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center text-white font-bold text-sm">
+                                    {{ emp.get_initials }}
+                                </div>
+                                <div>
+                                    <p class="font-medium text-dark text-sm">{{ emp.full_name }}</p>
+                                    <p class="text-xs text-gray-500">{{ emp.designation }}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-lg font-bold text-primary">{{ emp.total_tasks }}</p>
+                                <p class="text-xs text-gray-500">{{ emp.pending_tasks }} pending</p>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-sm text-gray-500">No data</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-card">
+                    <h3 class="text-lg font-semibold text-dark mb-4">Projects by Category</h3>
+                    <div class="space-y-3">
+                        {% for cat in projects_by_category %}
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                            <span class="font-medium text-dark">{{ cat.name }}</span>
+                            <span class="px-4 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium">{{ cat.count }}</span>
+                        </div>
+                        {% empty %}
+                        <p class="text-sm text-gray-500">No categories</p>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-6 pt-6 border-t border-gray-100">
+                        <h4 class="text-sm font-semibold text-dark mb-3">Departments</h4>
+                        <div class="grid grid-cols-2 gap-3">
+                            {% for dept in departments %}
+                            <div class="text-center p-3 bg-accent/10 rounded-xl">
+                                <p class="text-sm text-gray-600">{{ dept.department|default:"Other" }}</p>
+                                <p class="text-xl font-bold text-accent">{{ dept.count }}</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

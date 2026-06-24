@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+    <title>Project Documents</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<div class="max-w-5xl mx-auto mt-10">
+
+    <div class="bg-white rounded-3xl shadow-lg p-8">
+
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">
+            Project Documents
+        </h1>
+
+        <p class="text-gray-500 mb-8">
+            {{ project.title }}
+        </p>
+
+        <table class="w-full">
+
+            <thead>
+                <tr class="border-b">
+                    <th class="text-left py-4">Document Type</th>
+                    <th class="text-left py-4">Uploaded Date</th>
+                    <th class="text-center py-4">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for document in documents %}
+
+                <tr class="border-b">
+
+                    <td class="py-4">
+
+                        {% if document.document_type == "flow_scope" %}
+                            Flow & Scope
+                        {% elif document.document_type == "proposal" %}
+                            Proposal
+                        {% else %}
+                            Completion
+                        {% endif %}
+
+                    </td>
+
+                    <td class="py-4">
+                        {{ document.uploaded_at }}
+                    </td>
+                    <!-- file URL hidden; access via secure endpoint -->
+
+                    <td class="py-4 text-center">
+
+                        <button
+                            onclick="openModal('{{ document.id }}')"
+                            class="px-4 py-2 rounded-xl bg-blue-600 text-white">
+                            View
+                        </button>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="3" class="text-center py-8 text-gray-500">
+                        No Documents Available
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- Modal -->
+
+<div
+    id="documentModal"
+    class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+
+    <div class="bg-white rounded-2xl w-11/12 h-5/6 p-4 relative shadow-xl">
+
+        <button
+            onclick="closeModal()"
+            class="absolute top-3 right-4 text-red-500 text-2xl font-bold">
+            ×
+        </button>
+
+        <h2 class="text-xl font-semibold mb-4">
+            Document Preview
+        </h2>
+
+        <iframe
+        id="documentFrame"
+        src=""
+        class="w-full h-[75%] border rounded-lg">
+    </iframe>
+
+        <div class="flex justify-center gap-4 mt-6">
+
+           <a
+                 id="viewBtn"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 class="px-6 py-2 bg-green-600 text-white rounded-lg">
+                 View
+        </a>
+
+            <a
+                id="downloadBtn"
+                download
+                class="px-6 py-2 bg-blue-600 text-white rounded-lg">
+                Download
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function openModal(fileId) {
+
+    document
+        .getElementById("documentModal")
+        .classList.remove("hidden");
+
+    const previewUrl =
+        `/reports/document-file/${fileId}/`;
+
+    const downloadUrl =
+        `/reports/document-file/${fileId}/?download=1`;
+
+    document
+        .getElementById("documentFrame")
+        .src = previewUrl;
+
+    document
+        .getElementById("viewBtn")
+        .href = previewUrl;
+
+    document
+        .getElementById("downloadBtn")
+        .href = downloadUrl;
+}
+
+function closeModal() {
+
+    document
+        .getElementById("documentModal")
+        .classList.add("hidden");
+
+    document
+        .getElementById("documentFrame")
+        .src = "";
+}
+
+</script>
+
+</body>
+</html>

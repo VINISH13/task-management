@@ -1,0 +1,1094 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team - Task Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'assets/logo.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'assets/logo.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'assets/logo.png' %}">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af',
+                        secondary: '#3b82f6',
+                        accent: '#06b6d4',
+                        dark: '#0f172a',
+                        light: '#f8fafc',
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'premium': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .border-sidebar {
+            border-color: rgba(171, 200, 203, 0.2);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+    <!-- Top Navigation Bar -->
+    <nav class="glass-effect fixed top-0 left-0 right-0 z-50 border-b border-sidebar">
+        <div class="flex items-center justify-between px-6 py-4">
+            <!-- Left: Company Logo -->
+            <div class="flex items-center space-x-4">
+                <!-- <button id="hamburgerBtn" class="text-dark hover:text-primary focus:outline-none transition-all duration-200 p-2 rounded-lg hover:bg-white/20">
+                    <svg id="hamburgerIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button> -->
+                <div class="flex items-center space-x-3">
+                    <img src="{% static 'assets/logo.png' %}" alt="logo" class="h-10">
+                </div>
+            </div>
+            <!-- Right: Profile Menu -->
+            <div class="flex items-center space-x-4">
+                <!-- Notifications Bell -->
+                {% with notifications=notifications notification_count=notification_count %}
+                {% include 'notification.html' %}
+                {% endwith %}
+                <!-- Profile Menu -->
+                <div class="relative">
+                    <button id="profileBtn"
+                        class="flex items-center space-x-3 focus:outline-none hover:bg-white/20 rounded-xl px-4 py-2 transition-all duration-200">
+                        <div
+                            class="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center shadow-lg">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                        </div>
+                        <div class="hidden sm:block text-left">
+                            <p class="text-sm font-semibold text-dark">{{ request.user.username }}</p>
+                            <p class="text-xs text-gray-600">
+                                {{ designation|default:'N/A' }}
+                                {% if is_team_leader %}
+                                <span
+                                    class="ml-2 inline-block px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 rounded-full">TL</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </button>
+                    <div id="profileMenu"
+                        class="hidden absolute right-0 mt-3 w-65 bg-white rounded-2xl shadow-premium py-2 z-50 border border-gray-100">
+                        <div class="px-4 py-3 border-b border-gray-100">
+                            <p class="text-sm font-semibold text-dark">{{ request.user.username }}</p>
+                            <p class="text-xs text-gray-500">{{ request.user.email }}</p>
+                        </div>
+                        <!-- <a href="{% url 'authentication:profile_settings' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gray-50 transition-colors">
+                            <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                            Change password
+                        </a>
+                        <a href="{% url 'authentication:logout' %}" class="flex items-center px-4 py-3 text-gray-700 hover:bg-gray-50 transition-colors">
+                            <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                            </svg>
+                            Sign Out
+                        </a> -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- Left Sidebar -->
+    <aside id="sidebar"
+    class="fixed left-0 top-20 bottom-0 w-72 glass-effect transform translate-x-0 transition-all duration-300 ease-in-out z-40 border-r border-sidebar overflow-y-auto">
+
+    <div class="p-6 h-full flex flex-col">
+        <nav class="space-y-3 mt-9 flex-1">
+                <a href="{% url 'dashboard:index' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div
+                        class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+                            </path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Dashboard</span>
+                    </div>
+                </a>
+                <a href="{% url 'project:project_list' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div
+                        class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                            </path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Projects</span>
+                    </div>
+                </a>
+                <a href="{% url 'tasks:task_list' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div
+                        class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+                            </path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Tasks</span>
+                    </div>
+                </a>
+                <a href="{% url 'team:team' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl bg-gradient-to-br from-primary to-accent text-white shadow-lg transition-all duration-200 group">
+                    <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                            </path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Team</span>
+                    </div>
+                </a>
+                <!-- Chat for regular users -->
+                {% if not is_management and not is_team_leader %}
+                <a href="/chat/" class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8-1.245 0-2.42-.19-3.5-.54L3 20l1.54-4.5C3.8 14.12 3 13.09 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Chat</span>
+                    </div>
+                </a>
+                {% endif %}
+
+                {% if is_management or is_team_leader %}
+                <a href="{% url 'reports:employee_report' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div
+                        class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Reports</span>
+                    </div>
+                </a>
+
+                <!-- Chat for regular users (placed between Team and Change Password) -->
+                <a href="/chat/" class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8-1.245 0-2.42-.19-3.5-.54L3 20l1.54-4.5C3.8 14.12 3 13.09 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-semibold">Chat</span>
+                    </div>
+                </a>
+                <a href="{% url 'reports:activity_report' %}"
+
+   class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all text-dark">
+
+    <div class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center">
+
+        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+
+                  d="M9 17v-2m3 2v-4m3 4v-6"></path>
+
+        </svg>
+
+    </div>
+
+    <span class="font-semibold">Activity Report</span>
+
+</a>
+<a href="{% url 'reports:documentation' %}"
+class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all text-dark">
+
+    <div class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center">
+        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z"/>
+        </svg>
+    </div>
+
+    <span class="font-semibold">Documentation</span>
+</a>
+                {% endif %}
+                <a href="{% url 'authentication:profile_settings' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div
+                        class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 11c1.657 0 3 1.343 3 3v3a3 3 0 01-6 0v-3c0-1.657 1.343-3 3-3zm6-3V7a6 6 0 10-12 0v1M5 11h14a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2z" />
+                        </svg>
+
+                    </div>
+                    <div>
+                        <span class="font-semibold">Change Password</span>
+                    </div>
+                </a>
+                <a href="{% url 'authentication:logout' %}"
+                    class="flex items-center space-x-4 px-4 py-4 rounded-2xl hover:bg-white/30 transition-all duration-200 group text-dark">
+                    <div
+                        class="w-10 h-10 bg-accent/20 rounded-xl flex items-center justify-center group-hover:bg-accent/30 transition-colors">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2h4a2 2 0 012 2v1" />
+                        </svg>
+
+                    </div>
+                    <div>
+                        <span class="font-semibold">Sign Out</span>
+                    </div>
+                </a>
+            </nav>
+        </div>
+    </aside>
+    <!-- Main Content -->
+    <main class="pt-24 min-h-screen">
+        <div class="mx-auto px-6 py-8 ml-72">
+            <!-- Messages -->
+            {% if messages %}
+            <div class="mb-6">
+                {% for message in messages %}
+                <div id="django-message"
+                    class="bg-{% if message.tags == 'error' %}danger{% else %}success{% endif %}/10 text-{% if message.tags == 'error' %}danger{% else %}success{% endif %} px-4 py-3 rounded-2xl">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <!-- Page Header -->
+            <div class="mb-8">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                    <div>
+                        <h1 class="text-4xl font-bold text-dark mb-2">Team Members</h1>
+                        <!-- <p class="text-gray-600">Manage your team and track member information</p> -->
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2 bg-white rounded-2xl px-4 py-2 shadow-card">
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            <input type="text" id="searchMembers" placeholder="Search members name..."
+                                class="bg-transparent border-none outline-none text-sm w-48">
+                        </div>
+                        {% if is_management or is_team_leader %}
+                        <button id="employeeToggleBtn"
+                            class="bg-gradient-to-br from-primary to-accent text-white px-6 py-3 rounded-2xl hover:shadow-premium transition-all duration-200 flex items-center space-x-2 font-medium">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                            </svg>
+                            <span>Add Member</span>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white rounded-2xl p-6 shadow-card card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Total Members</p>
+                            <p class="text-3xl font-bold text-dark mt-1">{{ team_members|length }}</p>
+                        </div>
+                        <div class="w-12 h-12 bg-success/10 rounded-2xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                                </path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <!-- <div class="bg-white rounded-2xl p-6 shadow-card card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Active Projects</p>
+                            <p class="text-3xl font-bold text-dark mt-1">{{ total_projects }}</p>
+                        </div>
+                        <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div> -->
+                <div class="bg-white rounded-2xl p-6 shadow-card card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Departments</p>
+                            <p class="text-3xl font-bold text-dark mt-1">{{ distinct_departments }}</p>
+                        </div>
+                        <div class="w-12 h-12 bg-accent/10 rounded-2xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                                </path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% if is_management or is_team_leader %}
+            <!-- Add/Edit Employee Form -->
+            <div id="employeeForm" class="hidden mb-8">
+                <div class="bg-white rounded-3xl shadow-premium p-8 border border-gray-100">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 id="formTitle" class="text-2xl font-bold text-dark">Add New Team Member</h2>
+                        <button id="closeFormBtn" class="text-gray-400 hover:text-gray-600 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <form id="addEmployeeForm" action="{% url 'team:create_team_member' %}" method="POST"
+                        class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {% csrf_token %}
+                        <input type="hidden" id="memberId" name="memberId" value="">
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-dark">Username</label>
+                            <input type="text" id="username" name="username" placeholder="Enter username"
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all duration-200"
+                                required>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-dark">Email</label>
+                            <input type="email" id="email" name="email" placeholder="Enter email"
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all duration-200"
+                                required>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-dark">First Name</label>
+                            <input type="text" id="first_name" name="first_name" placeholder="Enter first name"
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all duration-200"
+                                required>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-dark">Last Name</label>
+                            <input type="text" id="last_name" name="last_name" placeholder="Enter last name"
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all duration-200"
+                                required>
+                        </div>
+                        <div class="space-y-2 relative">
+                            <label class="block text-sm font-semibold text-dark">Password</label>
+                            <input type="password" id="password1" name="password1" placeholder="Enter password"
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 pr-10 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all duration-200">
+                            <button type="button" id="togglePassword1"
+                                class="absolute right-3 top-9 text-primary hover:text-primary focus:outline-none hidden">
+                                <i id="eyeIcon1" class="bi bi-eye-slash text-sm"></i>
+                            </button>
+                        </div>
+                        <div class="space-y-2 relative">
+                            <label class="block text-sm font-semibold text-dark">Password Confirmation</label>
+                            <input type="password" id="password2" name="password2" placeholder="Confirm password"
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 pr-10 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all duration-200">
+                            <button type="button" id="togglePassword2"
+                                class="absolute right-3 top-9 text-primary hover:text-primary focus:outline-none hidden">
+                                <i id="eyeIcon2" class="bi bi-eye-slash text-sm"></i>
+                            </button>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-dark">Designation</label>
+                            <input type="text" id="designation" name="designation" placeholder="Job role"
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all duration-200"
+                                required>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-dark">Employee ID</label>
+                            <input type="text" id="employee_id" name="employee_id" placeholder="e.g., EMP-001"
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all duration-200"
+                                required>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-sm font-semibold text-dark">Department</label>
+                                {% if is_management or is_team_leader %}
+                                <button type="button" id="addDepartmentBtn"
+                                    class="text-primary hover:text-primary/80 text-sm font-medium flex items-center space-x-1 transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                    </svg>
+                                    <span>Add Department</span>
+                                </button>
+                                {% endif %}
+                            </div>
+                            <select id="department" name="department"
+                                class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all duration-200 bg-white">
+                                <option value="">Select Department</option>
+                                {% for dept in departments %}
+                                <option value="{{ dept.id }}">{{ dept.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="lg:col-span-2 space-y-2">
+                            <label class="block text-sm font-semibold text-dark">Is Team Leader</label>
+
+                            <div class="lg:col-span-2 space-y-2">
+    <label class="block text-sm font-semibold text-dark">Status</label>
+    <div class="flex space-x-6">
+        <label class="flex items-center">
+            <input type="radio" name="is_active_status" value="True" class="mr-2" required>
+            Active
+        </label>
+
+        <label class="flex items-center">
+            <input type="radio" name="is_active_status" value="False" class="mr-2" required>
+            Inactive
+        </label>
+    </div>
+</div>
+                            <div class="flex space-x-6">
+                                <label class="flex items-center">
+                                    <input type="radio" name="is_team_leader" value="True" class="mr-2 text-success"
+                                        required>
+                                    Yes
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="is_team_leader" value="False" class="mr-2 text-success"
+                                        required>
+                                    No
+                                </label>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-2 flex justify-end space-x-4 pt-4">
+                            <button type="button" id="cancelBtn"
+                                class="px-6 py-3 rounded-2xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition-all duration-200 font-medium">Cancel</button>
+                            <button type="submit" id="submitBtn"
+                                class="bg-gradient-to-br from-primary to-accent text-white px-8 py-3 rounded-2xl hover:shadow-premium transition-all duration-200 font-medium">Add
+                                Member</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+            <!-- Employee Grid -->
+            <div id="employeeGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
+                {% for member in team_members %}
+                <div class="bg-white relative rounded-3xl shadow-card p-6 card-hover group border border-gray-100"
+                    data-member-id="{{ member.id }}"
+                    data-username="{% if member.user %}{{ member.user.username }}{% else %}{{ member.username }}{% endif %}"
+                    data-email="{% if member.user %}{{ member.user.email }}{% endif %}"
+                    data-first-name="{% if member.user %}{{ member.user.first_name }}{% endif %}"
+                    data-last-name="{% if member.user %}{{ member.user.last_name }}{% endif %}"
+                    data-designation="{{ member.designation }}" data-employee-id="{{ member.employee_id }}"
+                    data-department="{% if member.department %}{{ member.department.id }}{% endif %}"
+                    data-is-team-leader="{{ member.is_team_leader|yesno:'True,False' }}"
+                    data-is-active="{{ member.is_active_status|yesno:'True,False' }}"
+                    data-password="{{ member.plain_password|default:'' }}">
+                    {% if is_management or is_team_leader %}
+                    <button
+                        class="editMemberBtn absolute right-11 top-4 text-primary hover:text-primary/80 p-1 rounded-md opacity-0 pointer-events-none transition-all duration-200 group-hover:opacity-100 group-hover:pointer-events-auto"
+                        title="Edit member" data-employee-id="{{ member.id }}">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                    </button>
+                    <button
+                        class="deleteMemberBtn absolute right-4 top-4 text-red-500 hover:text-red-700 p-1 rounded-md opacity-0 pointer-events-none transition-all duration-200 group-hover:opacity-100 group-hover:pointer-events-auto"
+                        title="Delete member" data-employee-id="{{ member.id }}">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m2 0v14a2 2 0 01-2 2H8a2 2 0 01-2-2V6z" />
+                            <line x1="10" y1="11" x2="10" y2="17" />
+                            <line x1="14" y1="11" x2="14" y2="17" />
+                        </svg>
+                    </button>
+                    {% endif %}
+                    <div class="flex items-center space-x-4 mb-6">
+                        <div
+                            class="w-16 h-16 bg-gradient-to-br from-{% cycle 'blue-500' 'green-500' 'purple-500' 'yellow-500' %} to-{% cycle 'purple-600' 'teal-600' 'pink-600' 'orange-600' %} rounded-2xl flex items-center justify-center text-white text-2xl font-bold shadow-lg">
+                            {{ member.get_initials }}
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-lg font-bold text-dark">{{ member.full_name }}</h3>
+                            <p class="text-sm text-gray-500">{{ member.employee_id }}</p>
+                            <div class="mt-1">
+                                <span class="inline-block px-3 py-1 bg-{% cycle 'primary/10 text-primary' 'success/10 text-success' 'accent/10 text-accent' 'warning/10 text-warning' %} rounded-full text-xs font-medium">{{ member.designation }}</span>
+                                <div class="mt-2">
+                                    {% if member.is_active_status %}
+                                    <span class="inline-block px-2 py-0.5 bg-green-100 text-green-800 rounded-full text-xs font-semibold">Active</span>
+                                    {% else %}
+                                    <span class="inline-block px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs font-semibold">Inactive</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- <div class="space-y-3">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">Department:</span>
+                            <span class="font-medium text-dark">{{ member.department|default:'Not specified' }}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-gray-600">Projects:</span>
+                            <span class="font-medium text-dark">{{ member.project_count }} Active</span>
+                        </div>
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-gray-600">Pending Task:</span>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs font-medium text-success">{{ member.pending_count|default:"N/A" }}</span>
+                        </div>
+                    </div>
+                    </div> -->
+                </div>
+                {% empty %}
+                <div class="col-span-full text-center text-gray-500 py-6">
+                    No team members available.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+    {% if is_management or is_team_leader %}
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-dark">Delete Team Member</h3>
+                <button id="closeDeleteModal" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+            <p class="text-gray-600 mb-6">Are you sure you want to delete this item? This action cannot be undone.</p>
+            <div class="flex justify-end space-x-3">
+                <button id="cancelDelete"
+                    class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">Cancel</button>
+                <button id="confirmDelete"
+                    class="bg-danger text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">Delete</button>
+            </div>
+            <input type="hidden" id="deleteItemId" value="">
+            <input type="hidden" id="deleteItemType" value="team_member">
+        </div>
+    </div>
+    <!-- Department Modal -->
+    <div id="departmentModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-dark">Add New Department</h3>
+                <button id="closeDepartmentModal" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+            <form id="departmentForm">
+                {% csrf_token %}
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-dark mb-2">Department Name</label>
+                        <input type="text" id="departmentName" placeholder="e.g., Marketing"
+                            class="w-full border border-gray-200 rounded-2xl px-4 py-3 focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all duration-200"
+                            required>
+                    </div>
+                    <div id="departmentError" class="hidden bg-danger/10 text-danger px-4 py-3 rounded-2xl text-sm">
+                    </div>
+                    <div id="departmentSuccess" class="hidden bg-success/10 text-success px-4 py-3 rounded-2xl text-sm">
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" id="cancelDepartment"
+                        class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">Cancel</button>
+                    <button type="submit" id="saveDepartment"
+                        class="bg-gradient-to-br from-primary to-accent text-white px-6 py-2 rounded-lg hover:shadow-premium transition-all duration-200">
+                        <span id="saveDepartmentText">Add Department</span>
+                        <span id="saveDepartmentLoading" class="hidden">Adding...</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+    <script>
+        // CSRF Token Helper
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        // DOM Elements
+        // const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const employeeToggleBtn = document.getElementById('employeeToggleBtn');
+        const closeFormBtn = document.getElementById('closeFormBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const employeeForm = document.getElementById('employeeForm');
+        const profileBtn = document.getElementById('profileBtn');
+        const profileMenu = document.getElementById('profileMenu');
+        const notificationsBtn = document.getElementById('notificationsBtn');
+        const notificationsMenu = document.getElementById('notificationsMenu');
+        const searchMembers = document.getElementById('searchMembers');
+        const formTitle = document.getElementById('formTitle');
+        const submitBtn = document.getElementById('submitBtn');
+        const addEmployeeForm = document.getElementById('addEmployeeForm');
+        const memberIdInput = document.getElementById('memberId');
+        let currentMode = 'add'; // 'add' or 'edit'
+        // Sidebar functionality
+        // function toggleSidebar() {
+        // const isOpen = !sidebar.classList.contains('-translate-x-full');
+        // if (isOpen) {
+        // closeSidebar();
+        // } else {
+        // sidebar.classList.remove('-translate-x-full');
+        // sidebar.classList.add('translate-x-0');
+        // sidebarOverlay.classList.remove('hidden');
+        // }
+        // }
+        // function closeSidebar() {
+        // sidebar.classList.add('-translate-x-full');
+        // sidebar.classList.remove('translate-x-0');
+        // sidebarOverlay.classList.add('hidden');
+        // }
+        // Form functionality
+        function showAddForm() {
+            currentMode = 'add';
+            formTitle.textContent = 'Add New Team Member';
+            submitBtn.textContent = 'Add Member';
+            addEmployeeForm.action = "{% url 'team:create_team_member' %}";
+            memberIdInput.value = '';
+            addEmployeeForm.reset();
+            document.getElementById('username').disabled = false;
+            document.getElementById('username').style.backgroundColor = '';
+            employeeForm.classList.remove('hidden');
+            employeeForm.scrollIntoView({ behavior: 'smooth' });
+        }
+        function showEditForm(memberId) {
+            currentMode = 'edit';
+            formTitle.textContent = 'Edit Team Member';
+            submitBtn.textContent = 'Update Member';
+            const card = document.querySelector(`[data-member-id="${memberId}"]`);
+            if (card) {
+                memberIdInput.value = memberId;
+                document.getElementById('username').value = card.dataset.username;
+                document.getElementById('username').disabled = true;
+                document.getElementById('username').style.backgroundColor = '#f3f4f6';
+                document.getElementById('email').value = card.dataset.email;
+                document.getElementById('first_name').value = card.dataset.firstName;
+                document.getElementById('last_name').value = card.dataset.lastName;
+                document.getElementById('designation').value = card.dataset.designation;
+                document.getElementById('employee_id').value = card.dataset.employeeId;
+                document.getElementById('department').value = card.dataset.department;
+                const isTL = card.dataset.isTeamLeader === 'True';
+                document.querySelectorAll('input[name="is_team_leader"]').forEach(radio => radio.checked = false);
+                document.querySelector(`input[name="is_team_leader"][value="${isTL ? 'True' : 'False'}"]`).checked = true;
+
+                const isActive = card.dataset.isActive === 'True';
+
+document.querySelectorAll(
+    'input[name="is_active_status"]'
+).forEach(radio => radio.checked = false);
+
+document.querySelector(
+    `input[name="is_active_status"][value="${isActive ? 'True' : 'False'}"]`
+).checked = true;
+                
+                const pwd = card.dataset.password || '';
+                document.getElementById('password1').value = pwd;
+                document.getElementById('password2').value = pwd;
+
+                // Sync toggle visibility icons
+                const toggle1 = document.getElementById('togglePassword1');
+                const toggle2 = document.getElementById('togglePassword2');
+                if (toggle1) toggle1.classList.toggle('hidden', pwd.trim() === '');
+                if (toggle2) toggle2.classList.toggle('hidden', pwd.trim() === '');
+            }
+            addEmployeeForm.action = "{% url 'team:update_team_member' 0 %}".replace('0', memberId);
+            employeeForm.classList.remove('hidden');
+            employeeForm.scrollIntoView({ behavior: 'smooth' });
+        }
+        function hideForm() {
+            employeeForm.classList.add('hidden');
+            if (currentMode === 'add') {
+                addEmployeeForm.reset();
+            }
+            memberIdInput.value = '';
+            document.getElementById('username').disabled = false;
+            document.getElementById('username').style.backgroundColor = '';
+        }
+        // Event listeners
+        // if (hamburgerBtn) {
+        // hamburgerBtn.addEventListener('click', toggleSidebar);
+        // }
+        // if (sidebarOverlay) {
+        // sidebarOverlay.addEventListener('click', closeSidebar);
+        // }
+        if (employeeToggleBtn) {
+            employeeToggleBtn.addEventListener('click', showAddForm);
+        }
+        if (closeFormBtn) {
+            closeFormBtn.addEventListener('click', hideForm);
+        }
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', hideForm);
+        }
+        if (profileBtn && profileMenu) {
+            profileBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                profileMenu.classList.toggle('hidden');
+            });
+        }
+        if (notificationsBtn && notificationsMenu) {
+            notificationsBtn.addEventListener('click', () => {
+                notificationsMenu.classList.toggle('hidden');
+            });
+        }
+        document.addEventListener('click', (e) => {
+            if (!profileBtn.contains(e.target) && !profileMenu.contains(e.target)) {
+                profileMenu.classList.add('hidden');
+            }
+            if (!notificationsBtn.contains(e.target) && !notificationsMenu.contains(e.target)) {
+                notificationsMenu.classList.add('hidden');
+            }
+        });
+        // Edit buttons
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.editMemberBtn')) {
+                const memberId = e.target.closest('.editMemberBtn').dataset.employeeId;
+                showEditForm(memberId);
+            }
+        });
+        // Delete buttons
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.deleteMemberBtn')) {
+                const memberId = e.target.closest('.deleteMemberBtn').dataset.employeeId;
+                document.getElementById('deleteItemId').value = memberId;
+                document.getElementById('deleteModal').classList.remove('hidden');
+            }
+        });
+
+        // Intercept Add/Edit form submit to use AJAX for updates so status updates
+        // reflect immediately on the member card without a full reload.
+        if (addEmployeeForm) {
+            addEmployeeForm.addEventListener('submit', async function (e) {
+                // Only intercept edit (update) submissions; allow Add to go through normally.
+                if (currentMode !== 'edit') return;
+                e.preventDefault();
+                const url = this.action;
+                const formData = new FormData(this);
+                try {
+                    const resp = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: formData
+                    });
+                    const data = await resp.json();
+                    if (resp.ok && data.success) {
+                        // Update the card's status badge
+                        const memberId = data.member_id;
+                        const card = document.querySelector(`[data-member-id="${memberId}"]`);
+                        if (card) {
+                            const badgeContainer = card.querySelector('div.mt-2');
+                            if (badgeContainer) {
+                                // Remove existing badge
+                                badgeContainer.innerHTML = '';
+                                const span = document.createElement('span');
+                                if (data.status === 'Active') {
+                                    span.className = 'inline-block px-2 py-0.5 bg-green-100 text-green-800 rounded-full text-xs font-semibold';
+                                    span.textContent = 'Active';
+                                } else {
+                                    span.className = 'inline-block px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs font-semibold';
+                                    span.textContent = 'Inactive';
+                                }
+                                badgeContainer.appendChild(span);
+                                // Also update the dataset so subsequent edits show correct value
+                                card.dataset.isActive = data.status === 'Active' ? 'True' : 'False';
+                            }
+                        }
+                        // Close the form
+                        hideForm();
+                    } else {
+                        alert(data.error || 'Update failed');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('Update failed');
+                }
+            });
+        }
+        // Delete Modal Handling
+        const deleteModal = document.getElementById('deleteModal');
+        const closeDeleteModal = document.getElementById('closeDeleteModal');
+        const cancelDelete = document.getElementById('cancelDelete');
+        const confirmDelete = document.getElementById('confirmDelete');
+        if (closeDeleteModal) closeDeleteModal.addEventListener('click', () => deleteModal.classList.add('hidden'));
+        if (cancelDelete) cancelDelete.addEventListener('click', () => deleteModal.classList.add('hidden'));
+        if (confirmDelete) {
+            confirmDelete.addEventListener('click', () => {
+                const itemId = document.getElementById('deleteItemId').value;
+                const itemType = document.getElementById('deleteItemType').value;
+                const url = "{% url 'team:delete_team_member' 0 %}".replace('0', itemId);
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                })
+                    .then(response => {
+                        if (response.ok) {
+                            location.reload();
+                        } else {
+                            alert('Delete failed');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Delete failed');
+                    });
+                deleteModal.classList.add('hidden');
+            });
+        }
+        if (deleteModal) {
+            deleteModal.addEventListener('click', (e) => {
+                if (e.target === deleteModal) {
+                    deleteModal.classList.add('hidden');
+                }
+            });
+        }
+        // Search functionality
+        if (searchMembers) {
+            searchMembers.addEventListener('input', function () {
+                const searchTerm = this.value.toLowerCase();
+                const cards = document.querySelectorAll('#employeeGrid > div');
+                cards.forEach(card => {
+                    const name = card.querySelector('h3').textContent.toLowerCase();
+                    card.style.display = name.includes(searchTerm) ? '' : 'none';
+                });
+            });
+        }
+        // Password toggle functionality for password1
+        const password1 = document.getElementById('password1');
+        const togglePassword1 = document.getElementById('togglePassword1');
+        const eyeIcon1 = document.getElementById('eyeIcon1');
+        if (password1 && togglePassword1 && eyeIcon1) {
+            togglePassword1.addEventListener('click', () => {
+                const isPassword = password1.type === 'password';
+                password1.type = isPassword ? 'text' : 'password';
+                eyeIcon1.classList.toggle('bi-eye', isPassword);
+                eyeIcon1.classList.toggle('bi-eye-slash', !isPassword);
+            });
+            password1.addEventListener('input', () => {
+                togglePassword1.classList.toggle('hidden', password1.value.trim() === '');
+            });
+        }
+        // Password toggle functionality for password2
+        const password2 = document.getElementById('password2');
+        const togglePassword2 = document.getElementById('togglePassword2');
+        const eyeIcon2 = document.getElementById('eyeIcon2');
+        if (password2 && togglePassword2 && eyeIcon2) {
+            togglePassword2.addEventListener('click', () => {
+                const isPassword = password2.type === 'password';
+                password2.type = isPassword ? 'text' : 'password';
+                eyeIcon2.classList.toggle('bi-eye', isPassword);
+                eyeIcon2.classList.toggle('bi-eye-slash', !isPassword);
+            });
+            password2.addEventListener('input', () => {
+                togglePassword2.classList.toggle('hidden', password2.value.trim() === '');
+            });
+        }
+
+        // ============================================================================
+        // DEPARTMENT MODAL HANDLING
+        // ============================================================================
+        const addDepartmentBtn = document.getElementById('addDepartmentBtn');
+        const departmentModal = document.getElementById('departmentModal');
+        const closeDepartmentModal = document.getElementById('closeDepartmentModal');
+        const cancelDepartment = document.getElementById('cancelDepartment');
+        const departmentForm = document.getElementById('departmentForm');
+        const departmentNameInput = document.getElementById('departmentName');
+        const departmentError = document.getElementById('departmentError');
+        const departmentSuccess = document.getElementById('departmentSuccess');
+        const saveDepartmentText = document.getElementById('saveDepartmentText');
+        const saveDepartmentLoading = document.getElementById('saveDepartmentLoading');
+        const departmentSelect = document.getElementById('department');
+
+        // Open department modal
+        if (addDepartmentBtn) {
+            addDepartmentBtn.addEventListener('click', () => {
+                departmentModal.classList.remove('hidden');
+                departmentNameInput.value = '';
+                departmentError.classList.add('hidden');
+                departmentSuccess.classList.add('hidden');
+                departmentNameInput.focus();
+            });
+        }
+
+        // Close department modal
+        function closeDeptModal() {
+            departmentModal.classList.add('hidden');
+            departmentForm.reset();
+            departmentError.classList.add('hidden');
+            departmentSuccess.classList.add('hidden');
+        }
+
+        if (closeDepartmentModal) {
+            closeDepartmentModal.addEventListener('click', closeDeptModal);
+        }
+
+        if (cancelDepartment) {
+            cancelDepartment.addEventListener('click', closeDeptModal);
+        }
+
+        // Close modal on outside click
+        if (departmentModal) {
+            departmentModal.addEventListener('click', (e) => {
+                if (e.target === departmentModal) {
+                    closeDeptModal();
+                }
+            });
+        }
+
+        // Handle department form submission
+        if (departmentForm) {
+            departmentForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const departmentName = departmentNameInput.value.trim();
+
+                if (!departmentName) {
+                    departmentError.textContent = 'Department name is required.';
+                    departmentError.classList.remove('hidden');
+                    return;
+                }
+
+                // Show loading state
+                saveDepartmentText.classList.add('hidden');
+                saveDepartmentLoading.classList.remove('hidden');
+                departmentError.classList.add('hidden');
+                departmentSuccess.classList.add('hidden');
+
+                try {
+                    const response = await fetch("{% url 'team:create_department' %}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({ name: departmentName })
+                    });
+
+                    const data = await response.json();
+
+                    // Reset loading state
+                    saveDepartmentText.classList.remove('hidden');
+                    saveDepartmentLoading.classList.add('hidden');
+
+                    if (response.ok && data.success) {
+                        // Show success message
+                        departmentSuccess.textContent = `Department "${data.department.name}" added successfully!`;
+                        departmentSuccess.classList.remove('hidden');
+
+                        // Add new department to dropdown
+                        const option = document.createElement('option');
+                        option.value = data.department.id;
+                        option.textContent = data.department.name;
+                        option.selected = true;
+                        departmentSelect.appendChild(option);
+
+                        // Close modal after short delay
+                        setTimeout(() => {
+                            closeDeptModal();
+                        }, 1500);
+                    } else {
+                        // Show error message
+                        departmentError.textContent = data.error || 'Failed to create department.';
+                        departmentError.classList.remove('hidden');
+                    }
+                } catch (error) {
+                    console.error('Error creating department:', error);
+                    saveDepartmentText.classList.remove('hidden');
+                    saveDepartmentLoading.classList.add('hidden');
+                    departmentError.textContent = 'An error occurred. Please try again.';
+                    departmentError.classList.remove('hidden');
+                }
+            });
+        }
+
+        setTimeout(() => {
+            const msg = document.getElementById('django-message');
+            if (msg) {
+                msg.style.opacity = '0';
+                setTimeout(() => msg.remove(), 500); // fade out then remove
+            }
+        }, 2000); // 2 seconds
+    </script>
+</body>
+
+</html>

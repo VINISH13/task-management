@@ -1,0 +1,21 @@
+{% extends "dashboard.html" %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-6 py-8">
+    <h1 class="text-3xl font-bold text-dark mb-6">All Notifications</h1>
+
+    <div class="bg-white rounded-2xl shadow-card">
+        {% for n in notifications %}
+        <div class="p-4 border-b hover:bg-gray-50 {% if not n.is_read %}bg-blue-50{% endif %}">
+            <p class="text-sm font-medium text-dark {% if not n.is_read %}font-bold{% endif %}">
+                {{ n.message|safe }}
+            </p>
+            <p class="text-xs text-gray-500">{{ n.time_ago }}</p>
+        </div>
+        {% empty %}
+        <p class="p-8 text-center text-gray-500">No notifications yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

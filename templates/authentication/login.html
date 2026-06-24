@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login - Task Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="{% static 'css/shared.css' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'assets/logo.png' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'assets/logo.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'assets/logo.png' %}">
+
+</head>
+
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 to-white">
+  <div class="w-full max-w-md bg-white rounded-3xl shadow-lg p-8">
+    <div class="flex items-center justify-center mb-6">
+      <img src="{% static 'assets/logo.png' %}" alt="logo" class="h-10">
+    </div>
+    <h2 class="text-2xl font-bold text-center mb-2">Welcome back</h2>
+    <p class="text-center text-sm text-gray-500 mb-6">Sign in to continue to Task Management</p>
+
+    {% if messages %}
+      <div class="mb-4">
+        {% for message in messages %}
+          <div class="text-red-600 text-sm text-center bg-red-100 border border-red-400 rounded-lg p-2">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form id="loginForm" method="post" action="{% url 'authentication:login' %}">
+      {% csrf_token %}
+
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-gray-700">Username</label>
+        <input id="username" name="username" type="text" required
+          class="mt-1 block w-full rounded-2xl border border-gray-300 px-4 py-3 focus:ring-2 focus:ring-accent outline-none">
+      </div>
+
+      <div class="mb-2 relative">
+        <label class="block text-sm font-medium text-gray-700">Password</label>
+        <input id="password" name="password" type="password" required
+          class="mt-1 block w-full rounded-2xl border border-gray-300 px-4 py-3 pr-10 focus:ring-2 focus:ring-accent outline-none">
+
+        <!-- Eye icon (hidden until typing starts) -->
+        <button type="button" id="togglePassword"
+          class="absolute right-3 top-9 text-red-600 hidden focus:outline-none">
+          <i id="eyeIcon" class="bi bi-eye-slash text-sm"></i>
+        </button>
+      </div>
+
+      <button type="submit" class="w-full text-white px-4 py-3 rounded-2xl font-medium mt-3 transition"
+        style="background-color: rgb(155, 34, 34);">
+        Login
+      </button>
+    </form>
+  </div>
+
+  <script>
+    const password = document.getElementById('password');
+    const togglePassword = document.getElementById('togglePassword');
+    const eyeIcon = document.getElementById('eyeIcon');
+
+    // Toggle show/hide password
+    togglePassword.addEventListener('click', () => {
+      const isPassword = password.type === 'password';
+      password.type = isPassword ? 'text' : 'password';
+      eyeIcon.classList.toggle('bi-eye', isPassword);
+      eyeIcon.classList.toggle('bi-eye-slash', !isPassword);
+    });
+
+    // Show the eye icon only when user starts typing
+    password.addEventListener('input', () => {
+      togglePassword.classList.toggle('hidden', password.value.trim() === '');
+    });
+  </script>
+</body>
+
+</html>
